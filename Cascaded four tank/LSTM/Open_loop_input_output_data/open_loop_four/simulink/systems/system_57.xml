@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+  <P Name="Location">[-1, -7, 1537, 817]</P>
+  <Block BlockType="Clock" Name="Clock" SID="58">
+    <P Name="Position">[595, 130, 615, 150]</P>
+    <P Name="ZOrder">463</P>
+  </Block>
+  <Block BlockType="SubSystem" Name="MATLAB Function" SID="59">
+    <PortCounts in="6" out="1"/>
+    <P Name="Position">[655, 115, 770, 365]</P>
+    <P Name="ZOrder">458</P>
+    <P Name="ErrorFcn">Stateflow.Translate.translate</P>
+    <P Name="PermitHierarchicalResolution">ExplicitOnly</P>
+    <P Name="TreatAsAtomicUnit">on</P>
+    <P Name="SFBlockType">MATLAB Function</P>
+    <P Name="ContentPreviewEnabled">on</P>
+    <PortProperties>
+      <Port Type="out" Index="1">
+        <P Name="PropagatedSignals">u</P>
+      </Port>
+    </PortProperties>
+    <System Ref="system_59"/>
+  </Block>
+  <Block BlockType="Saturate" Name="Saturation" SID="60">
+    <P Name="Position">[575, 165, 605, 195]</P>
+    <P Name="ZOrder">3602</P>
+    <P Name="UpperLimit">100</P>
+    <P Name="LowerLimit">20</P>
+  </Block>
+  <Block BlockType="Saturate" Name="Saturation1" SID="61">
+    <P Name="Position">[575, 205, 605, 235]</P>
+    <P Name="ZOrder">3603</P>
+    <P Name="UpperLimit">100</P>
+    <P Name="LowerLimit">20</P>
+  </Block>
+  <Block BlockType="Saturate" Name="Saturation2" SID="62">
+    <P Name="Position">[575, 245, 605, 275]</P>
+    <P Name="ZOrder">3604</P>
+    <P Name="UpperLimit">100</P>
+    <P Name="LowerLimit">20</P>
+  </Block>
+  <Block BlockType="Saturate" Name="Saturation3" SID="63">
+    <P Name="Position">[575, 285, 605, 315]</P>
+    <P Name="ZOrder">3605</P>
+    <P Name="UpperLimit">100</P>
+    <P Name="LowerLimit">20</P>
+  </Block>
+  <Block BlockType="Saturate" Name="Saturation4" SID="64">
+    <P Name="Position">[575, 325, 605, 355]</P>
+    <P Name="ZOrder">3606</P>
+    <P Name="UpperLimit">100</P>
+    <P Name="LowerLimit">20</P>
+  </Block>
+  <Block BlockType="UniformRandomNumber" Name="Uniform Random&#xA;Number1" SID="71">
+    <P Name="Position">[445, 124, 475, 156]</P>
+    <P Name="ZOrder">3614</P>
+    <P Name="Minimum">20</P>
+    <P Name="Maximum">100</P>
+    <P Name="Seed">5327</P>
+    <P Name="SampleTime">20</P>
+  </Block>
+  <Block BlockType="UniformRandomNumber" Name="Uniform Random&#xA;Number2" SID="72">
+    <P Name="Position">[445, 174, 475, 206]</P>
+    <P Name="ZOrder">3615</P>
+    <P Name="Minimum">20</P>
+    <P Name="Maximum">100</P>
+    <P Name="Seed">5327</P>
+    <P Name="SampleTime">15</P>
+  </Block>
+  <Block BlockType="UniformRandomNumber" Name="Uniform Random&#xA;Number3" SID="73">
+    <P Name="Position">[445, 224, 475, 256]</P>
+    <P Name="ZOrder">3616</P>
+    <P Name="Minimum">20</P>
+    <P Name="Maximum">100</P>
+    <P Name="Seed">5327</P>
+    <P Name="SampleTime">10</P>
+  </Block>
+  <Block BlockType="UniformRandomNumber" Name="Uniform Random&#xA;Number4" SID="74">
+    <P Name="Position">[445, 274, 475, 306]</P>
+    <P Name="ZOrder">3617</P>
+    <P Name="Minimum">20</P>
+    <P Name="Maximum">100</P>
+    <P Name="Seed">5327</P>
+    <P Name="SampleTime">5</P>
+  </Block>
+  <Block BlockType="UniformRandomNumber" Name="Uniform Random&#xA;Number5" SID="75">
+    <P Name="Position">[445, 324, 475, 356]</P>
+    <P Name="ZOrder">3618</P>
+    <P Name="Minimum">20</P>
+    <P Name="Maximum">100</P>
+    <P Name="Seed">5327</P>
+    <P Name="SampleTime">3</P>
+  </Block>
+  <Block BlockType="Outport" Name="u2" SID="70">
+    <P Name="Position">[905, 233, 935, 247]</P>
+    <P Name="ZOrder">3613</P>
+  </Block>
+  <Line>
+    <P Name="ZOrder">1</P>
+    <P Name="Src">59#out:1</P>
+    <P Name="Dst">70#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">17</P>
+    <P Name="Src">75#out:1</P>
+    <P Name="Dst">64#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">16</P>
+    <P Name="Src">74#out:1</P>
+    <P Name="Points">[50, 0; 0, 10]</P>
+    <P Name="Dst">63#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">15</P>
+    <P Name="Src">73#out:1</P>
+    <P Name="Points">[50, 0; 0, 20]</P>
+    <P Name="Dst">62#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">14</P>
+    <P Name="Src">72#out:1</P>
+    <P Name="Points">[50, 0; 0, 30]</P>
+    <P Name="Dst">61#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">13</P>
+    <P Name="Src">71#out:1</P>
+    <P Name="Points">[57, 0; 0, 40]</P>
+    <P Name="Dst">60#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">7</P>
+    <P Name="Src">64#out:1</P>
+    <P Name="Dst">59#in:6</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">8</P>
+    <P Name="Src">63#out:1</P>
+    <P Name="Dst">59#in:5</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">9</P>
+    <P Name="Src">62#out:1</P>
+    <P Name="Dst">59#in:4</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">10</P>
+    <P Name="Src">61#out:1</P>
+    <P Name="Dst">59#in:3</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">11</P>
+    <P Name="Src">60#out:1</P>
+    <P Name="Dst">59#in:2</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">12</P>
+    <P Name="Src">58#out:1</P>
+    <P Name="Dst">59#in:1</P>
+  </Line>
+</System>

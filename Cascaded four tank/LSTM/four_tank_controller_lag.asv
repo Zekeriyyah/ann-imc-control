@@ -1,0 +1,184 @@
+% CONTROLLER TRAINING WITH SCALED/UNSCALED INPUT/OUTPUT DATA
+% clear; clc;
+ load('train_data.mat');
+
+% CONFIRM THAT YOU'RE USING THE RIGHT MODE OF DATA
+scaled_mode = true;
+
+[input, output, ~] = dataPreprocessor4TankC(train, 'train4', scaled_mode);
+
+
+
+%% Train model network
+inputDim = size(input);
+outputDim = size(output);
+
+numInput = inputDim(1); numOutput = outputDim(1); numHiddenLayer = 256;
+
+layers = [...
+    sequenceInputLayer(numInput)
+    lstmLayer(numHiddenLayer, 'OutputMode', 'sequence')
+    fullyConnectedLayer(numOutput)
+    regressionLayer];
+
+options = trainingOptions('adam', ...
+    'MaxEpochs',2000, ...
+    'MiniBatchSize',32,...
+    'GradientThreshold',1, ...
+    'InitialLearnRate',0.01, ...
+    'Shuffle','never', ...
+    'Plots','training-progress', ...
+    'ExecutionEnvironment', 'cpu', ...
+    'Verbose',0);
+%%
+switch scaled_mode
+    case 0
+        fourTankController = trainNetwork(input, output, layers, options);
+        save('fourTankTrainedController.mat', 'fourTankController', 'scaled_mode');
+    case 1
+       fourTankController_sc = trainNetwork(input, output, layers, options);
+       save('fourTankTrainedController_sc.mat', 'fourTankController_sc');
+end
+
+%% Test Model network
+clear; clc;
+load("test_data.mat")
+scaled_mode = true;
+
+switch scaled_mode
+    case 0
+        load('fourTankTrainedController.mat');
+        [input, uActual, time] = dataPreprocessor4TankC(test, 'test4', scaled_mode);
+        uPredicted = predict(fourTankController, input);
+    case 1
+        load('fourTankTrainedController_sc.mat');
+        [input, uActual, time] = dataPreprocessor4TankC(test, 'test4', scaled_mode);
+        uPredicted = predict(fourTankController_sc, input);
+end
+
+
+
+% plot the heights and the flowrates
+plotFig(uActual, uPredicted, time);
+
+% Computing mse value
+squared_err = zeros(size(uPredicted));
+
+mse = mean(((uPredicted - uActual).^2), 2);
+fprintf('Test Data MSE:\nu1: %d    u2: %d\n', mse(1), mse(2));
+
+
+
+%% GENERATE SIMULINK BLOCK
+
+scaled_mode = true;
+switch scaled_mode
+    case 0        
+        load('fourTankTrainedController.mat');
+        dl_netc = dag2dlnetwork(fourTankController);
+        mdlInfoC = exportNetworkToSimulink(dl_netc);
+        save('dl_netC_lag.mat', 'dl_netc', 'mdlInfoC');
+    case 1
+        load('fourTankTrainedController_sc.mat');
+        dl_netc_s = dag2dlnetwork(fourTankController_sc);
+        mdlInfoC = exportNetworkToSimulink(dl_netc_s);
+        save('dl_netC_s_lag.mat', 'dl_netc_s', 'mdlInfoC');
+end
+
+
+
+%% HELPER FUNCTIONS)
+
+function [input, output, time, dataSize] = dataPreprocessor4TankC(dataObject, varName, scaledMode)
+  
+    switch scaledMode  
+    case 0
+        % initialize 
+        h1 = dataObject.(varName).signals(2).values;
+        h2 = dataObject.(varName).signals(5).values;
+        h3 = dataObject.(varName).signals(1).values;
+        h4 = dataObject.(varName).signals(4).values;
+
+        u1 = dataObject.(varName).signals(3).values;
+        u2 = dataObject.(varName).signals(6).values;
+        
+    case 1
+
+        h1_un = dataObject.(varName).signals(2).values;
+        h2_un = dataObject.(varName).signals(5).values;
+        h3_un = dataObject.(varName).signals(1).values;
+        h4_un = dataObject.(varName).signals(4).values;
+
+        u1_un = dataObject.(varName).signals(3).values;
+        u2_un = dataObject.(varName).signals(6).values;
+
+        % %%% Scale inputs/outputs
+        h1min = min(h1_un); h1max = max(h1_un); h2min = min(h2_un);
+        h2max = max(h2_un); h3min = min(h3_un); h3max = max(h3_un);
+        h4min = min(h4_un); h4max = max(h4_un);
+        u1min = min(u1_un); u1max = max(u1_un); u2min = min(u2_un);
+        u2max = max(u2_un);
+
+        h1 = scale_input(h1_un, h1min, h1max, 0, 1);
+        h2 = scale_input(h2_un, h2min, h2max, 0, 1);
+        h3 = scale_input(h3_un, h3min, h3max, 0, 1);
+        h4 = scale_input(h4_un, h4min, h4max, 0, 1);
+
+        u1 = scale_input(u1_un, u1min, u1max, 0, 1);
+        u2 = scale_input(u2_un, u2min, u2max, 0, 1);
+       
+    end
+
+
+    dataSize = size(u1,1);
+    
+    % regressed input/ouput data
+    train_out = [h1 h2 h3 h4];
+    train_in = [u1 u2];
+
+    numDelay = 2;
+    numLead = 1; % denote lead
+    output_reg = [-numLead, 0, 1:numDelay];
+    input_reg = [0, 1:numDelay-1];
+    
+    lagged_out = lagmatrix(train_out, output_reg);
+    lagged_in = lagmatrix(train_in, input_reg);
+    
+    % remove NAN from lagged input/output data
+    valid_rows = all(~isnan(lagged_out), 2);
+    lagged_out = lagged_out(valid_rows, :);
+    lagged_in = lagged_in(valid_rows, :);
+    
+    in = [lagged_out, lagged_in];
+    out = [h1(valid_rows,:) h2(valid_rows,:) h3(valid_rows,:) h4(valid_rows,:)];
+
+    input = in'; output = out';  % number of features(or responses) x time steps format
+    t = dataObject.(varName).time;
+    time = t(valid_rows,:);
+end
+
+% plotFig   -   plot all the four heights agains time
+function plotFig(uActual, uPredicted, time) 
+    LW = 1.4;
+    f1 = figure('Visible', 'on');
+
+    title('Four Tank Cascaded System Controller Validation');
+
+    subplot(2,1,1);
+    plot(time,uActual(1,:),'k-','LineWidth',LW);
+    hold on;
+    plot(time,uPredicted(1,:),'r--','LineWidth',LW);
+    xlabel('Time');
+    ylabel('u1');   
+    grid on;
+    legend('Actual', 'Predicted');
+
+    subplot(2,1,2);
+    plot(time,uActual(2,:),'k-','LineWidth',LW);
+    hold on;
+    plot(time,uPredicted(2,:),'r--','LineWidth',LW);
+    xlabel('Time');
+    ylabel('u2');
+    grid on;
+    legend('Actual', 'Predicted');
+end

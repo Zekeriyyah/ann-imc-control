@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+  <P Name="Location">[-1, -7, 1537, 817]</P>
+  <Block BlockType="Inport" Name="u1" SID="2">
+    <P Name="Position">[20, 88, 50, 102]</P>
+    <P Name="ZOrder">8</P>
+  </Block>
+  <Block BlockType="Inport" Name="u2" SID="3">
+    <P Name="Position">[20, 123, 50, 137]</P>
+    <P Name="ZOrder">9</P>
+    <P Name="Port">2</P>
+  </Block>
+  <Block BlockType="Constant" Name="Constant" SID="4">
+    <P Name="Position">[230, 150, 260, 180]</P>
+    <P Name="ZOrder">7</P>
+    <P Name="Value">0</P>
+  </Block>
+  <Block BlockType="Demux" Name="Demux1" SID="5">
+    <PortCounts in="1" out="4"/>
+    <P Name="Position">[470, 21, 475, 244]</P>
+    <P Name="ZOrder">6</P>
+    <P Name="BackgroundColor">black</P>
+    <P Name="ShowName">off</P>
+  </Block>
+  <Block BlockType="Mux" Name="Mux1" SID="6">
+    <PortCounts in="3" out="1"/>
+    <P Name="Position">[280, 77, 290, 183]</P>
+    <P Name="ZOrder">5</P>
+    <P Name="ShowName">off</P>
+    <P Name="Inputs">3</P>
+    <P Name="DisplayOption">bar</P>
+  </Block>
+  <Block BlockType="S-Function" Name="S-Function" SID="7">
+    <PortCounts in="1" out="1"/>
+    <P Name="Position">[320, 69, 430, 191]</P>
+    <P Name="ZOrder">4</P>
+    <P Name="FunctionName">four_tanksop1_sfun</P>
+    <P Name="SFunctionDeploymentMode">off</P>
+    <P Name="EnableBusSupport">off</P>
+    <P Name="SFcnIsStateOwnerBlock">off</P>
+  </Block>
+  <Block BlockType="Outport" Name="h1" SID="8">
+    <P Name="Position">[670, 33, 700, 47]</P>
+    <P Name="ZOrder">10</P>
+    <P Name="VectorParamsAs1DForOutWhenUnconnected">off</P>
+  </Block>
+  <Block BlockType="Outport" Name="h2" SID="9">
+    <P Name="Position">[670, 88, 700, 102]</P>
+    <P Name="ZOrder">11</P>
+    <P Name="Port">2</P>
+    <P Name="VectorParamsAs1DForOutWhenUnconnected">off</P>
+  </Block>
+  <Block BlockType="Outport" Name="h3" SID="10">
+    <P Name="Position">[670, 143, 700, 157]</P>
+    <P Name="ZOrder">12</P>
+    <P Name="Port">3</P>
+    <P Name="VectorParamsAs1DForOutWhenUnconnected">off</P>
+  </Block>
+  <Block BlockType="Outport" Name="h4" SID="11">
+    <P Name="Position">[680, 208, 710, 222]</P>
+    <P Name="ZOrder">13</P>
+    <P Name="Port">4</P>
+    <P Name="VectorParamsAs1DForOutWhenUnconnected">off</P>
+  </Block>
+  <Line>
+    <P Name="ZOrder">1</P>
+    <P Name="Src">5#out:3</P>
+    <P Name="Points">[105, 0; 0, -10]</P>
+    <P Name="Dst">10#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">2</P>
+    <P Name="Src">4#out:1</P>
+    <P Name="Dst">6#in:3</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">3</P>
+    <P Name="Src">5#out:4</P>
+    <P Name="Dst">11#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">4</P>
+    <P Name="Src">3#out:1</P>
+    <P Name="Dst">6#in:2</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">5</P>
+    <P Name="Src">2#out:1</P>
+    <P Name="Dst">6#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">6</P>
+    <P Name="Src">7#out:1</P>
+    <P Name="Points">[20, 0]</P>
+    <P Name="Dst">5#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">7</P>
+    <P Name="Src">5#out:1</P>
+    <P Name="Points">[35, 0; 0, -10]</P>
+    <P Name="Dst">8#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">8</P>
+    <P Name="Src">6#out:1</P>
+    <P Name="Dst">7#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">9</P>
+    <P Name="Src">5#out:2</P>
+    <P Name="Points">[70, 0; 0, -10]</P>
+    <P Name="Dst">9#in:1</P>
+  </Line>
+</System>

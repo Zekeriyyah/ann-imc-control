@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Stateflow>
+  <machine id="11">
+    <P Name="sfVersion">82450000</P>
+    <Children>
+      <target id="36" name="sfun">
+        <P Name="description">Default Simulink S-Function Target.</P>
+      </target>
+      <chart Ref="chart_12"/>
+      <chart Ref="chart_24"/>
+    </Children>
+  </machine>
+  <instance id="23">
+    <P Name="machine">11</P>
+    <P Name="name">Subsystem2/MATLAB Function</P>
+    <P Name="chart">12</P>
+  </instance>
+  <instance id="35">
+    <P Name="machine">11</P>
+    <P Name="name">Subsystem/MATLAB Function</P>
+    <P Name="chart">24</P>
+  </instance>
+</Stateflow>

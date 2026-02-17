@@ -1,0 +1,27 @@
+
+%%
+% Define IMC tuning parameter
+lambda = 0.1; % Adjust this value for better performance
+
+% Apply IMC Filter (First-Order Low-Pass)
+IMC_filter = tf([lambda], [1, lambda-1], 1);  % Discrete IMC filter
+
+% Convert inputs to cell arrays
+y_model_cell = cell2mat(y_model);
+xi_inv_cell = cell2mat(xi_inv);
+ai_inv_cell = cell2mat(ai_inv);
+
+% Call the inverse NARX network correctly
+u_control = inverseNet(inverseInputs, xi_inv_cell, ai_inv_cell);
+u_filtered = filter([lambda], [1, lambda-1], cell2mat(u_control));  % Apply IMC filter
+
+% Plot IMC response
+figure;
+plot(cell2mat(T), 'b', 'LineWidth', 1.5); hold on;
+plot(u_filtered, 'r--', 'LineWidth', 1.5);
+legend('System Output', 'IMC Controlled Output');
+title('IMC Closed-Loop Response');
+xlabel('Time Steps'); ylabel('Output Value');
+grid on;
+
+

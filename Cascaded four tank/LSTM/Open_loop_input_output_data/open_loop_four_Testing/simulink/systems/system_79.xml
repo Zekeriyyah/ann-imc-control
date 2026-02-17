@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<System>
+  <P Name="Location">[480, 85, 980, 386]</P>
+  <P Name="SIDHighWatermark">16</P>
+  <Block BlockType="Demux" Name="Demux" SID="79:1">
+    <P Name="Tag">STV Demux</P>
+    <PortCounts in="1" out="1"/>
+    <P Name="Position">[150, 46, 160, 624]</P>
+    <P Name="ZOrder">-1</P>
+    <P Name="Outputs">1</P>
+    <P Name="DisplayOption">none</P>
+  </Block>
+  <Block BlockType="FromWorkspace" Name="FromWs" SID="79:2">
+    <P Name="Tag">STV FromWs</P>
+    <P Name="Position">[30, 300, 115, 350]</P>
+    <P Name="ZOrder">-2</P>
+    <P Name="VariableName">tuvar</P>
+    <P Name="SigBuilderData" Ref="bdmxdata:SigBuilderData_79_2"/>
+    <P Name="VnvData" Ref="bdmxdata:VnvData_79_2"/>
+  </Block>
+  <Block BlockType="Outport" Name="Signal 1" SID="79:16">
+    <P Name="Tag">STV Outport</P>
+    <P Name="Position">[280, 30, 300, 40]</P>
+    <P Name="ZOrder">5</P>
+  </Block>
+  <Line>
+    <P Name="ZOrder">1</P>
+    <P Name="Src">79:1#out:1</P>
+    <P Name="Points">[52, 0; 0, -300]</P>
+    <P Name="Dst">79:16#in:1</P>
+  </Line>
+  <Line>
+    <P Name="ZOrder">2</P>
+    <P Name="Src">79:2#out:1</P>
+    <P Name="Points">[15, 0]</P>
+    <P Name="Dst">79:1#in:1</P>
+  </Line>
+</System>

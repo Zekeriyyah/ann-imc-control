@@ -1,0 +1,226 @@
+% MODEL TRAINING WITH SCALED/UNSCALED INPUT/OUTPUT DATA
+% Using new_Testdata.mat for training and test_data.mat for testing
+clear; clc;
+load('new_Testdata.mat');
+
+% CONFIRM THAT YOU'RE USING THE RIGHT MODE OF DATA
+scaled_mode = true;
+
+raw_in = [u1, u2, u3];
+raw_out = [y1, y2, y3];
+
+[input, output, ~] = dataPreprocessor3Tank(raw_in, raw_out, scaled_mode);
+
+
+
+%% Train model network
+inputDim = size(input);
+outputDim = size(output);
+
+numInput = inputDim(1); numOutput = outputDim(1); numHiddenLayer = 128;
+
+layers = [...
+    sequenceInputLayer(numInput)
+    gruLayer(numHiddenLayer, 'OutputMode', 'sequence')
+    fullyConnectedLayer(numOutput)
+    regressionLayer];
+
+options = trainingOptions('adam', ...
+    'MaxEpochs',2000, ...
+    'MiniBatchSize',32,...
+    'GradientThreshold',1, ...
+    'InitialLearnRate',0.01, ...
+    'Shuffle','never', ...
+    'Plots','training-progress', ...
+    'ExecutionEnvironment', 'cpu', ...
+    'Verbose',0);
+%%
+switch scaled_mode
+    case 0
+        threeTankModel = trainNetwork(input, output, layers, options);
+        save('threeTankTrainedModel.mat', 'threeTankModel');
+    case 1
+       threeTankModel_sc = trainNetwork(input, output, layers, options);
+       save('threeTankTrainedModel_sc.mat', 'threeTankModel_sc');
+end
+
+%% Test Model network
+clear; clc;
+load("test_data_3_tank.mat");
+
+scaled_mode = true;
+h1 = test.tank3.signals(1).values;
+h2 = test.tank3.signals(2).values;
+h3 = test.tank3.signals(3).values;
+       
+u1 = test.tank3.signals(4).values;
+u2 = test.tank3.signals(5).values;
+u3 = test.tank3.signals(6).values;
+
+t = test.tank3.time;
+
+test_in = [u1, u2, u3];
+test_out = [h1, h2, h3];
+
+switch scaled_mode
+    case 0
+        load('threeTankTrainedModel.mat');
+        [input, hActual, testDataSize] = dataPreprocessor3Tank(test_in, test_out, scaled_mode);
+        hPredicted = predict(threeTankModel, input);
+        time = t(1:testDataSize);
+    case 1
+        load('threeTankTrainedModel_sc.mat');
+        [input, hActual, testDataSize] = dataPreprocessor3Tank(test_in, test_out, scaled_mode);
+        hPredicted = predict(threeTankModel_sc, input);
+        time = t(1:testDataSize);
+end
+
+
+
+% plot the heights and the flowrates
+plotFig(hActual, hPredicted, time,'GRU Model Validation with Test Data - Cascaded Three-Tank');
+
+% Computing mse value
+squared_err = zeros(size(hPredicted));
+
+mse = mean(((hPredicted - hActual).^2), 2);
+fprintf('Test Data MSE:\nh1: %d    h2: %d  h3: %d\n', mse(1), mse(2), mse(3));
+
+
+
+%% GENERATE SIMULINK BLOCK
+
+scaled_mode = true;
+switch scaled_mode
+    case 0        
+        load('threeTankTrainedModel.mat');
+        dl_net = dag2dlnetwork(threeTankModel);
+        mdlInfo = exportNetworkToSimulink(dl_net);
+        save('dl_net2.mat', 'dl_net', 'mdlInfo', 'mse');
+    case 1
+        load('threeTankTrainedModel_sc.mat');
+        dl_nets = dag2dlnetwork(threeTankModel_sc);
+        mdlInfo = exportNetworkToSimulink(dl_nets);
+        save('dl_nets2.mat', 'dl_nets', 'mdlInfo', 'mse');
+end
+
+
+
+%% HELPER FUNCTIONS)
+
+function [input, output, dataSize] = dataPreprocessor3Tank(inData, outData, scaledMode)
+  
+      h1_0_un = 14.29; h2_0_un = 16; h3_0_un = 11.5; 
+      u1_0_un = 100; u2_0_un = 0.4; u3_0_un = 0.2;
+
+    switch scaledMode  
+    case 0
+        % initialize 
+        h1 = outData(1);
+        h2 = outData(2);
+        h3 = outData(3);
+       
+        u1 = inData(1);
+        u2 = inData(2);
+        u3 = inData(3);
+        
+    case 1
+
+        h1_un = outData(:,1);
+        h2_un = outData(:,2);
+        h3_un = outData(:,3);
+       
+        u1_un = inData(:,1);
+        u2_un = inData(:,2);
+        u3_un = inData(:,3);
+
+        % %%% Scale inputs/outputs
+        h1min = min(h1_un); h1max = max(h1_un); h2min = min(h2_un);
+        h2max = max(h2_un); h3min = min(h3_un); h3max= max(h3_un);
+       
+        u1min = min(u1_un); u1max = max(u1_un); u2min = min(u2_un);
+        u2max = max(u2_un); u3min = min(u3_un); u3max = max(u3_un);
+
+        h1_0 = scale_input(h1_0_un, h1min, h1max, 0,1);
+        h2_0 = scale_input(h2_0_un, h2min, h2max, 0,1);
+        h3_0 = scale_input(h3_0_un, h3min, h3max, 0, 1);
+  
+        u1_0 = scale_input(u1_0_un, u1min, u1max, 0, 1);
+        u2_0 = scale_input(u2_0_un, u2min, u2max, 0, 1);
+        u3_0 = scale_input(u3_0_un, u3min, u3max, 0, 1);
+
+
+        h1 = scale_input(h1_un, h1min, h1max, 0, 1);
+        h2 = scale_input(h2_un, h2min, h2max, 0, 1);
+        h3 = scale_input(h3_un, h3min, h3max, 0, 1);
+      
+        u1 = scale_input(u1_un, u1min, u1max, 0, 1);
+        u2 = scale_input(u2_un, u2min, u2max, 0, 1);
+        u3 = scale_input(u3_un, u3min, u3max, 0, 1);
+
+    end
+
+
+    dataSize = length(h1);
+    
+    h1_1 = [h1_0; h1(1:dataSize-1)]; h1_2 = [h1_0; h1_0; h1(1:dataSize-2)];
+    h2_1 = [h2_0; h2(1:dataSize-1)]; h2_2 = [h2_0; h2_0; h2(1:dataSize-2)];
+    h3_1 = [h3_0; h3(1:dataSize-1)]; h3_2 = [h3_0; h3_0; h3(1:dataSize-2)];
+   
+    u1_1 = [u1_0; u1(1:dataSize-1)]; u1_2 = [u1_0; u1_0; u1(1:dataSize-2)];
+    u2_1 = [u2_0; u2(1:dataSize-1)]; u2_2 = [u2_0; u2_0; u2(1:dataSize-2)];
+    u3_1 = [u3_0; u3(1:dataSize-1)]; u3_2 = [u3_0; u3_0; u3(1:dataSize-2)];
+
+    in = [h1_1, h2_1, h3_1, h1_2, h2_2, h3_2, u1_1, u2_1, u3_1, u1_2, u2_2, u3_2]; % N x 12 double  scenario_1
+    
+    out = [h1(1:dataSize), h2(1:dataSize), h3(1:dataSize)]; % Nx3 double
+    
+    input = in'; output = out';  % number of features(or responses) x time steps format
+
+end
+
+% plotFig   -   plot all the three heights agains time
+function plotFig(hActual, hPredicted, time, plotTitle) 
+    LW = 1.4;
+    xlimit = [0, 500];
+    ylimit = [-0.1, 1.1];
+
+   f1 = figure('Visible', 'on');
+
+    subplot(3,1,1);
+    plot(time,hActual(1,:),'k-','LineWidth',LW);
+    hold on;
+    plot(time,hPredicted(1,:),'r--','LineWidth',LW);
+    xlabel('Time');
+    ylabel('h1');
+    xlim(xlimit);
+    ylim(ylimit);
+    grid off;
+    legend('Actual', 'Predicted');
+
+    subplot(3,1,2);
+    plot(time,hActual(2,:),'k-','LineWidth',LW);
+    hold on;
+    plot(time,hPredicted(2,:),'r--','LineWidth',LW);
+    xlabel('Time');
+    ylabel('h2');
+    xlim(xlimit);
+    ylim(ylimit);
+    grid off;
+    legend('Actual', 'Predicted');
+
+    subplot(3,1,3);
+    plot(time,hActual(3,:),'k-','LineWidth',LW);
+    hold on;
+    plot(time,hPredicted(3,:),'r--','LineWidth',LW);
+    xlabel('Time');
+    ylabel('h3');
+    xlim(xlimit);
+    ylim(ylimit);
+    grid off;
+    legend('Actual', 'Predicted');
+    sgtitle(plotTitle)
+end
+
+%% RUN THIS ONLY WHEN SAVING CLOSE-LOOP SIMULATION RESPONSE DATA
+% save('C:\Users\CHEMENG\Videos\AWWAL\FinalYearProject\source codes\project\Cascaded three tank\LSTM\Graph\realtime\realtime_1.mat', 'four_testing1', 'ty', 'Tr_set', 'tout');
